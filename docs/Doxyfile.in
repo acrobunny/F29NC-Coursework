@@ -1,0 +1,76 @@
+############################################################################
+#
+# File: Doxyfile.in
+# Description: Doxygen configuration for the design material of the library
+#
+############################################################################
+
+#---------------------------------------------------------------------------
+# Project
+#---------------------------------------------------------------------------
+PROJECT_NAME           = "FTP Library"
+PROJECT_NUMBER         = @PROJECT_VERSION@
+PROJECT_BRIEF          = "@PROJECT_DESCRIPTION@"
+OUTPUT_DIRECTORY       = @PROJECT_BINARY_DIR@/docs
+CREATE_SUBDIRS         = NO
+
+#---------------------------------------------------------------------------
+# Input
+#---------------------------------------------------------------------------
+INPUT                  = @PROJECT_SOURCE_DIR@/docs \
+                         @PROJECT_SOURCE_DIR@/ftp-library \
+                         @PROJECT_BINARY_DIR@/generated/include
+FILE_PATTERNS          = *.hpp *.md *.h
+RECURSIVE              = YES
+EXCLUDE_PATTERNS       = */tests/*
+USE_MDFILE_AS_MAINPAGE = @PROJECT_SOURCE_DIR@/docs/mainpage.md
+FULL_PATH_NAMES        = YES
+STRIP_FROM_PATH        = @PROJECT_SOURCE_DIR@
+STRIP_FROM_INC_PATH    = @FTP_DOXYGEN_INCLUDE_DIRS@
+
+#---------------------------------------------------------------------------
+# What to extract
+#---------------------------------------------------------------------------
+EXTRACT_ALL            = NO
+EXTRACT_PRIVATE        = NO
+EXTRACT_STATIC         = NO
+HIDE_UNDOC_MEMBERS     = NO
+JAVADOC_AUTOBRIEF      = YES
+MARKDOWN_SUPPORT       = YES
+SORT_MEMBER_DOCS       = NO
+
+#---------------------------------------------------------------------------
+# Warnings - every public symbol must be documented
+#---------------------------------------------------------------------------
+QUIET                  = YES
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+WARN_NO_PARAMDOC       = NO
+WARN_AS_ERROR          = @FTP_DOXYGEN_WARN_AS_ERROR@
+
+#---------------------------------------------------------------------------
+# Output
+#---------------------------------------------------------------------------
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+SOURCE_BROWSER         = NO
+
+#---------------------------------------------------------------------------
+# Doxygen-awesome styling
+#---------------------------------------------------------------------------
+GENERATE_TREEVIEW      = YES
+DISABLE_INDEX          = NO
+FULL_SIDEBAR           = NO
+HTML_COLORSTYLE        = LIGHT
+HTML_EXTRA_STYLESHEET  = @PROJECT_SOURCE_DIR@/docs/doxygen-awesome/doxygen-awesome.css \
+                         @PROJECT_SOURCE_DIR@/docs/doxygen-awesome/doxygen-awesome-sidebar-only.css
+
+#---------------------------------------------------------------------------
+# Diagrams (needs Graphviz 'dot')
+#---------------------------------------------------------------------------
+HAVE_DOT               = @FTP_DOXYGEN_HAVE_DOT@
+CLASS_GRAPH            = YES
+INCLUDE_GRAPH          = NO
+INCLUDED_BY_GRAPH      = NO
+DOT_IMAGE_FORMAT       = svg
