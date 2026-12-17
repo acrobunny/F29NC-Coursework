@@ -48,8 +48,7 @@ namespace FTP_Core
     std::string formatReply(const Reply& reply);
 
     /**
-    * @brief Incremental parser that assembles Replies from individual lines
-    *        (client side).
+    * @brief Incremental parser that assembles Replies from individual lines.
     *
     * Lines arrive from the socket one at a time, so the parser keeps state
     * between calls until a reply is complete.
