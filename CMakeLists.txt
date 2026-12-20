@@ -25,7 +25,9 @@ include(cmake/Dependencies.cmake)
 include(cmake/Docs.cmake)
 
 add_subdirectory(ftp-library/core)
+add_subdirectory(ftp-library/server)
 
 if(BUILD_TESTS)
     add_subdirectory(tests/core)
+    add_subdirectory(tests/server)
 endif()
