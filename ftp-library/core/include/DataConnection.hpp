@@ -53,7 +53,7 @@ namespace FTP::Core
 
     public:
         /** @brief Bytes moved per read or write. */
-        static constexpr std::size_t CHUNK_SIZE = 64 * 1024;
+        static constexpr std::size_t CHUNK_SIZE = std::size_t{64} * 1024;
 
         /**
         * @brief Take ownership of a connected socket.
