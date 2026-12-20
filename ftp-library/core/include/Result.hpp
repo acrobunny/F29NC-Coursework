@@ -12,6 +12,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <variant>
 
 namespace FTP::Core
@@ -186,6 +187,51 @@ namespace FTP::Core
         */
         [[nodiscard]] const Error& error() const&;
     };
+
+    /* Result<T> is a template, so its member definitions must be in the header */
+
+    template <typename T>
+    Result<T>::Result(T value)
+        : data(std::in_place_index<0>, std::move(value))
+    {
+    }
+
+    template <typename T>
+    Result<T>::Result(Error error)
+        : data(std::in_place_index<1>, std::move(error))
+    {
+    }
+
+    template <typename T>
+    bool Result<T>::ok() const noexcept
+    {
+        return data.index() == 0;
+    }
+
+    template <typename T>
+    Result<T>::operator bool() const noexcept
+    {
+        return ok();
+    }
+
+    template <typename T>
+    const T& Result<T>::value() const&
+    {
+        /* std::get throws std::bad_variant_access when the Result holds an error */
+        return std::get<0>(data);
+    }
+
+    template <typename T>
+    T&& Result<T>::value() &&
+    {
+        return std::get<0>(std::move(data));
+    }
+
+    template <typename T>
+    const Error& Result<T>::error() const&
+    {
+        return std::get<1>(data);
+    }
 } // namespace FTP::Core
 
 #endif // FTP_CORE_RESULT_HPP

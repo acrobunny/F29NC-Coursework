@@ -4,7 +4,7 @@
 # Description: CMake build script for the FTP library
 #
 ############################################################################
-cmake_minimum_required(VERSION 3.15)
+cmake_minimum_required(VERSION 3.25)
 
 project(FTP_Library 
     LANGUAGES CXX
@@ -19,8 +19,13 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+include(cmake/Options.cmake)
 include(cmake/CompilerSettings.cmake)
 include(cmake/Dependencies.cmake)
 include(cmake/Docs.cmake)
-include(cmake/Options.cmake)
 
+add_subdirectory(ftp-library/core)
+
+if(BUILD_TESTS)
+    add_subdirectory(tests/core)
+endif()

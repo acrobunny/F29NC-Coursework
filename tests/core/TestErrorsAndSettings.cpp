@@ -8,8 +8,10 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include <string>
+#include <variant>
+
 #include "Result.hpp"
-#include "Timeouts.hpp"
 
 using namespace FTP::Core;
 
@@ -21,7 +23,9 @@ SCENARIO("Classifying failures", "[core][errors]")
         {
             THEN("it is resumable")
             {
-                FAIL("Not implemented");
+                CHECK(isResumable(ErrorCode::ConnectionClosed));
+                CHECK(isResumable(ErrorCode::TimedOut));
+                CHECK(isResumable(ErrorCode::SocketError));
             }
         }
     }
@@ -32,7 +36,12 @@ SCENARIO("Classifying failures", "[core][errors]")
         {
             THEN("it is not resumable")
             {
-                FAIL("Not implemented");
+                CHECK_FALSE(isResumable(ErrorCode::ChecksumMismatch));
+                CHECK_FALSE(isResumable(ErrorCode::FileError));
+                CHECK_FALSE(isResumable(ErrorCode::RemoteError));
+                CHECK_FALSE(isResumable(ErrorCode::Malformed));
+                CHECK_FALSE(isResumable(ErrorCode::LineTooLong));
+                CHECK_FALSE(isResumable(ErrorCode::Busy));
             }
         }
     }
@@ -42,22 +51,28 @@ SCENARIO("Returning results", "[core][errors]")
 {
     GIVEN("a successful result")
     {
+        const Result<std::string> result = std::string("value");
+
         WHEN("its value is read")
         {
             THEN("the value is returned")
             {
-                FAIL("Not implemented");
+                REQUIRE(result.ok());
+                CHECK(result.value() == "value");
             }
         }
     }
 
     GIVEN("a failed result")
     {
+        const Result<std::string> result = Error{ErrorCode::FileError, "cannot open"};
+
         WHEN("its value is read without checking it first")
         {
             THEN("an exception is thrown, as this is a programming error")
             {
-                FAIL("Not implemented");
+                CHECK_FALSE(result.ok());
+                CHECK_THROWS_AS(result.value(), std::bad_variant_access);
             }
         }
     }
