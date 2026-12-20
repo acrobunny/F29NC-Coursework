@@ -9,19 +9,29 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include <stdexcept>
+
+#include "CoreTestSupport.hpp"
 #include "RootDirectory.hpp"
 
 using namespace FTP::Server;
+using CoreTestSupport::TemporaryFolder;
 
 SCENARIO("Keeping files inside the root directory", "[server][file_access]")
 {
     GIVEN("a root directory")
     {
+        TemporaryFolder folder;
+        const RootDirectory root(folder.path);
+
         WHEN("a plain file name is resolved")
         {
+            const auto resolved = root.resolve("file.bin");
+
             THEN("the path is that name inside the root directory")
             {
-                FAIL("Not implemented");
+                REQUIRE(resolved.has_value());
+                CHECK(*resolved == folder.path / "file.bin");
             }
         }
 
@@ -29,7 +39,7 @@ SCENARIO("Keeping files inside the root directory", "[server][file_access]")
         {
             THEN("it is refused")
             {
-                FAIL("Not implemented");
+                CHECK_FALSE(root.resolve("../file.bin").has_value());
             }
         }
 
@@ -37,7 +47,7 @@ SCENARIO("Keeping files inside the root directory", "[server][file_access]")
         {
             THEN("it is refused")
             {
-                FAIL("Not implemented");
+                CHECK_FALSE(root.resolve("/tmp/file.bin").has_value());
             }
         }
 
@@ -45,7 +55,8 @@ SCENARIO("Keeping files inside the root directory", "[server][file_access]")
         {
             THEN("it is refused")
             {
-                FAIL("Not implemented");
+                CHECK_FALSE(root.resolve("folder/file.bin").has_value());
+                CHECK_FALSE(root.resolve("folder\\file.bin").has_value());
             }
         }
 
@@ -53,18 +64,22 @@ SCENARIO("Keeping files inside the root directory", "[server][file_access]")
         {
             THEN("it is refused")
             {
-                FAIL("Not implemented");
+                CHECK_FALSE(root.resolve("").has_value());
+                CHECK_FALSE(root.resolve(".").has_value());
+                CHECK_FALSE(root.resolve("..").has_value());
             }
         }
     }
 
     GIVEN("a path that is not an existing directory")
     {
+        TemporaryFolder folder;
+
         WHEN("a root directory is created from it")
         {
             THEN("construction is rejected as invalid")
             {
-                FAIL("Not implemented");
+                CHECK_THROWS_AS(RootDirectory(folder.path / "missing"), std::invalid_argument);
             }
         }
     }

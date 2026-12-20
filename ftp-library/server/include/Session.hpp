@@ -43,6 +43,9 @@ namespace FTP::Server
         /** @brief Runs the session's sockets. */
         boost::asio::io_context& ioContext;
 
+        /** @brief Address of the client, read when the session starts. */
+        boost::asio::ip::address clientAddress;
+
         /** @brief The session's control connection. */
         Core::ControlChannel channel;
 
@@ -63,6 +66,9 @@ namespace FTP::Server
 
         /** @brief Set when QUIT is received. */
         bool quitReceived = false;
+
+        /** @brief Set by stop(); the session ends instead of reading the next command. */
+        bool stopRequested = false;
 
         /**
         * @brief Run one command and choose the reply.
@@ -159,6 +165,16 @@ namespace FTP::Server
         *         error that ended it (ConnectionClosed, TimedOut, ...).
         */
         Core::Result<SessionReport> run();
+
+        /**
+        * @brief End the session from outside, e.g. when the server stops.
+        *
+        * Closes the control connection and any passive listener, so the
+        * operation in progress fails and run() returns without a report.
+        * Must be called on the thread running the session: Server posts it
+        * to the session's io_context.
+        */
+        void stop();
     };
 } // namespace FTP::Server
 

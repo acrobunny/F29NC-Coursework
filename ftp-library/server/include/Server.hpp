@@ -23,6 +23,8 @@
 
 namespace FTP::Server
 {
+    class Session;
+
     /**
     * @ingroup ServerApi
     * @brief Accepts clients and answers their requests on a worker thread.
@@ -38,7 +40,7 @@ namespace FTP::Server
     *
     * Server server(settings, [](const SessionReport& report)
     * {
-    *     // e.g. queue report.deployedFiles for installation
+    *     // e.g. pass report.deployedFiles to the application's own queue
     * });
     *
     * FTP::Core::Result<void> started = server.start();
@@ -67,6 +69,19 @@ namespace FTP::Server
 
         /** @brief True between a successful start() and stop(). */
         std::atomic<bool> running{false};
+
+        /** @brief The port being listened on, kept so port() can read it from any thread. */
+        std::atomic<std::uint16_t> listeningPort{0};
+
+        /** @brief The session being served; only used on the worker thread. */
+        Session* activeSession = nullptr;
+
+        /**
+        * @brief The worker thread's loop: accept a client, serve it, report it.
+        *
+        * Runs until stop() closes the listening socket.
+        */
+        void serveClients();
 
     public:
         /**
