@@ -9,4 +9,4 @@ compile_commands.json
 .vscode/*
 !.vscode/settings.json
 !.vscode/extensions.json
-!.vscode/launch.json
+!.vscode/tasks.json

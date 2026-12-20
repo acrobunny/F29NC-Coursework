@@ -32,4 +32,24 @@ if(BUILD_TESTS)
     add_subdirectory(tests/core)
     add_subdirectory(tests/server)
     add_subdirectory(tests/client)
+    
+    add_custom_target(run_tests
+        COMMAND ${CMAKE_COMMAND} -E echo "== Core"
+        COMMAND FTP_Core_Tests
+        COMMAND ${CMAKE_COMMAND} -E echo "== Server"
+        COMMAND FTP_Server_Tests
+        COMMAND ${CMAKE_COMMAND} -E echo "== Client"
+        COMMAND FTP_Client_Tests
+        USES_TERMINAL
+    )
+endif()
+
+if(BUILD_APPS)
+    add_subdirectory(apps)
+endif()
+
+if(BUILD_INTEGRATION_TESTS)
+    add_subdirectory(tests/remote)
+    add_subdirectory(tests/integration)
+    add_subdirectory(tests/performance)
 endif()

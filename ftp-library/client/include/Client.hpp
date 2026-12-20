@@ -12,6 +12,7 @@
 
 #include <atomic>
 #include <filesystem>
+#include <mutex>
 #include <string>
 #include <thread>
 
@@ -33,7 +34,9 @@ namespace FTP::Client
     * Each call returns straight away. The request runs on the client's
     * worker thread, and its result arrives through the CompletionCallback.
     * One request runs at a time; a request made while another is running
-    * is refused with Busy.
+    * is refused with Busy. A request counts as finished just before its
+    * callback runs, so the next request can be started from inside the
+    * callback, or as soon as the callback has signalled another thread.
     *
     * If a request ends Interrupted, the application decides whether and
     * when to call the matching resume function.
@@ -59,6 +62,9 @@ namespace FTP::Client
 
         /** @brief Runs the current request. */
         std::thread worker;
+
+        /** @brief Guards worker: a request can be started from a callback, on the worker itself. */
+        std::mutex workerLock;
 
         /** @brief True while a request is running. */
         std::atomic<bool> busy{false};
@@ -150,7 +156,8 @@ namespace FTP::Client
         /**
         * @brief Whether a request is running.
         *
-        * @return True from a successful request call until its callback has run.
+        * @return True from a successful request call until the request
+        *         finishes, just before its callback runs.
         */
         bool isBusy() const;
     };

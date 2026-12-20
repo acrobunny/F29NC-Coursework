@@ -29,13 +29,20 @@ namespace FTP::Client
 
     Client::~Client()
     {
+        /* Refuse new requests, including any a callback tries to start from now on */
         stopping = true;
 
-        /* A destructor must not throw. Nothing here can, except join() if the
-           client is destroyed from its own callback, which cannot be recovered */
+        /* A destructor must not throw; only the mutex or join() could, and
+           neither failure can be recovered here */
         try
         {
-            if (worker.joinable())
+            std::thread finishing;
+            {
+                const std::lock_guard<std::mutex> guard(workerLock);
+                finishing = std::move(worker);
+            }
+
+            if (finishing.joinable())
             {
                 /*
                  * The worker owns the sockets, so the shutdown is posted to run
@@ -52,7 +59,15 @@ namespace FTP::Client
                     ioContext.stop();
                 });
 
-                worker.join();
+                /* Destroyed from its own callback: that thread cannot join itself */
+                if (finishing.get_id() == std::this_thread::get_id())
+                {
+                    finishing.detach();
+                }
+                else
+                {
+                    finishing.join();
+                }
             }
         }
         catch (...) // NOLINT(bugprone-empty-catch): nothing useful to do while destroying
@@ -106,30 +121,52 @@ namespace FTP::Client
         }
         else
         {
-            /* The previous request's thread has already run its callback (busy was
-               false), so this only waits for it to exit */
-            if (worker.joinable())
+            /* The worker can start a request from its own callback while this
+               thread is still storing it, so every use of worker is locked */
+            const std::lock_guard<std::mutex> guard(workerLock);
+
+            if (stopping)
             {
-                worker.join();
+                busy = false;
+                outcome = Core::Error{Core::ErrorCode::Busy, "The client is being destroyed"};
             }
-
-            worker = std::thread(
-            [this, request = std::move(request), onComplete = std::move(onComplete), onProgress = std::move(onProgress)]()
+            else
             {
-                Transfer transfer(ioContext, settings, request);
-
-                activeTransfer = &transfer;
-                const TransferResult result = transfer.run(onProgress);
-                activeTransfer = nullptr;
-
-                /* A request stopped by the destructor is not reported */
-                if (!stopping && onComplete)
+                /* The previous request has finished (busy was false); its thread is
+                   at most finishing its callback. If this call comes from inside that
+                   callback, it is that thread, which cannot join itself: let it
+                   finish on its own instead. */
+                if (worker.joinable() && worker.get_id() == std::this_thread::get_id())
                 {
-                    onComplete(result);
+                    worker.detach();
+                }
+                else if (worker.joinable())
+                {
+                    worker.join();
                 }
 
-                busy = false;
-            });
+                worker = std::thread(
+                [this, request = std::move(request), onComplete = std::move(onComplete), onProgress = std::move(onProgress)]()
+                {
+                    Transfer transfer(ioContext, settings, request);
+
+                    activeTransfer = &transfer;
+                    const TransferResult result = transfer.run(onProgress);
+                    activeTransfer = nullptr;
+
+                    /* Finished before the callback runs, so the callback (or whoever
+                       it wakes) can start the next request straight away. The
+                       destructor sets stopping first, so a stopped request stays
+                       unreported. */
+                    const bool report = !stopping && onComplete;
+                    busy = false;
+
+                    if (report)
+                    {
+                        onComplete(result);
+                    }
+                });
+            }
         }
 
         return outcome;

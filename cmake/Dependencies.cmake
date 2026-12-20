@@ -8,7 +8,7 @@
 find_package(Boost 1.70 REQUIRED)
 find_package(Threads REQUIRED)
 
-if(NOT BUILD_TESTS)
+if(NOT BUILD_TESTS AND NOT BUILD_INTEGRATION_TESTS)
     return()
 endif()
 
