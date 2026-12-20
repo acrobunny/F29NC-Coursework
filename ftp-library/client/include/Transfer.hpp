@@ -73,6 +73,9 @@ namespace FTP::Client
         /** @brief The control connection; empty until connected. */
         std::optional<Core::ControlChannel> channel;
 
+        /** @brief Bytes of the file in place at the destination so far. */
+        std::uint64_t bytesInPlace = 0;
+
         /**
         * @brief Connect to the server and wait for its 220 greeting.
         *
@@ -83,16 +86,18 @@ namespace FTP::Client
         /**
         * @brief Ask the size of the server's copy (SIZE).
         *
+        * @param control The connected control channel.
         * @return The size; 0 if the server does not have the file.
         */
-        Core::Result<std::uint64_t> remoteSize();
+        Core::Result<std::uint64_t> remoteSize(Core::ControlChannel& control);
 
         /**
         * @brief Ask for a passive data connection (PASV) and connect to it.
         *
+        * @param control The connected control channel.
         * @return The data connection, or an error.
         */
-        Core::Result<Core::DataConnection> openDataConnection();
+        Core::Result<Core::DataConnection> openDataConnection(Core::ControlChannel& control);
 
         /**
         * @brief Compare the server's CRC32 (XCRC) with the local file's.
@@ -101,9 +106,28 @@ namespace FTP::Client
         * the server never reports a corrupted file as deployed. On a
         * mismatch after a retrieve, deletes the local copy.
         *
+        * @param control The connected control channel.
         * @return Success, or ChecksumMismatch.
         */
-        Core::Result<void> verifyChecksum();
+        Core::Result<void> verifyChecksum(Core::ControlChannel& control);
+
+        /**
+        * @brief Deploy: SIZE (when resuming), REST, PASV, STOR, then send the file.
+        *
+        * @param control The connected control channel.
+        * @param onProgress Optional; called after each chunk.
+        * @return Success once the server confirms with 226, or the error.
+        */
+        Core::Result<void> sendToServer(Core::ControlChannel& control, const TransferProgress& onProgress);
+
+        /**
+        * @brief Retrieve: SIZE, REST (when resuming), PASV, RETR, then receive the file.
+        *
+        * @param control The connected control channel.
+        * @param onProgress Optional; called after each chunk.
+        * @return Success once the server confirms with 226, or the error.
+        */
+        Core::Result<void> receiveFromServer(Core::ControlChannel& control, const TransferProgress& onProgress);
 
     public:
         /**
@@ -123,6 +147,15 @@ namespace FTP::Client
         *         resumable (see Core::isResumable()), otherwise Failed.
         */
         TransferResult run(const TransferProgress& onProgress);
+
+        /**
+        * @brief End the transfer from outside, e.g. when the client is destroyed.
+        *
+        * Closes the control connection, so the operation in progress fails
+        * and run() returns. Must be called on the thread running the
+        * transfer: Client posts it to the transfer's io_context.
+        */
+        void stop();
     };
 } // namespace FTP::Client
 

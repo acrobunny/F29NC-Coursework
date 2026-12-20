@@ -26,8 +26,10 @@ include(cmake/Docs.cmake)
 
 add_subdirectory(ftp-library/core)
 add_subdirectory(ftp-library/server)
+add_subdirectory(ftp-library/client)
 
 if(BUILD_TESTS)
     add_subdirectory(tests/core)
     add_subdirectory(tests/server)
+    add_subdirectory(tests/client)
 endif()
