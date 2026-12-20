@@ -20,13 +20,14 @@ CREATE_SUBDIRS         = NO
 INPUT                  = @PROJECT_SOURCE_DIR@/docs \
                          @PROJECT_SOURCE_DIR@/ftp-library \
                          @PROJECT_BINARY_DIR@/generated/include
-FILE_PATTERNS          = *.hpp *.md *.h
+FILE_PATTERNS          = *.hpp *.md *.h *.dox
 RECURSIVE              = YES
-EXCLUDE_PATTERNS       = */tests/*
 USE_MDFILE_AS_MAINPAGE = @PROJECT_SOURCE_DIR@/docs/mainpage.md
+LAYOUT_FILE            = docs/DoxygenLayout.xml
 FULL_PATH_NAMES        = YES
 STRIP_FROM_PATH        = @PROJECT_SOURCE_DIR@
 STRIP_FROM_INC_PATH    = @FTP_DOXYGEN_INCLUDE_DIRS@
+IMAGE_PATH             = @PROJECT_SOURCE_DIR@/docs/diagrams
 
 #---------------------------------------------------------------------------
 # What to extract
@@ -74,3 +75,5 @@ CLASS_GRAPH            = YES
 INCLUDE_GRAPH          = NO
 INCLUDED_BY_GRAPH      = NO
 DOT_IMAGE_FORMAT       = svg
+PLANTUML_JAR_PATH      = @PROJECT_SOURCE_DIR@/docs/dependencies/plantuml-SNAPSHOT.jar
+PLANTUML_INCLUDE_PATH  = @PROJECT_SOURCE_DIR@/docs/diagrams

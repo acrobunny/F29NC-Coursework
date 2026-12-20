@@ -1,0 +1,25 @@
+/***************************************************************************
+*
+* File: Implementation.dox
+* Author: Ewan Begg
+* Description: Top-level Doxygen groups, one per component, in the order
+*              the Implementation tab lists them (see DoxygenLayout.xml).
+*              Each component's own subgroups are defined next to its
+*              headers.
+*
+***************************************************************************/
+
+/**
+* @defgroup Core Core
+* @brief Shared protocol code used by both roles. See @ref design_core.
+*/
+
+/**
+* @defgroup Server Server
+* @brief Answers requests on the device. See @ref design_server.
+*/
+
+/**
+* @defgroup Client Client
+* @brief Makes requests for the application. See @ref design_client.
+*/

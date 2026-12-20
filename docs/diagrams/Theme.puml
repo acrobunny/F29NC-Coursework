@@ -1,0 +1,17 @@
+' Shared PlantUML theme: explicit colours so diagrams read in light and dark mode.
+' Included by every sequence diagram (Doxyfile: PLANTUML_INCLUDE_PATH = docs/diagrams).
+skinparam backgroundColor                    transparent
+skinparam defaultFontColor                   #9E9E9E
+skinparam sequenceMessageAlign               center
+skinparam sequenceArrowColor                 #9E9E9E
+skinparam sequenceLifeLineBorderColor        #9E9E9E
+skinparam sequenceLifeLineBackgroundColor    #534AB7
+skinparam sequenceParticipantBackgroundColor #534AB7
+skinparam sequenceParticipantBorderColor     #3C3489
+skinparam sequenceParticipantFontColor       #FFFFFF
+skinparam sequenceGroupBorderColor           #9E9E9E
+skinparam sequenceGroupHeaderFontColor       #9E9E9E
+skinparam noteBackgroundColor                #085041
+skinparam noteBorderColor                    #5DCAA5
+skinparam noteFontColor                      #E1F5EE
+hide footbox
