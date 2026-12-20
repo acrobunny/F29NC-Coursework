@@ -22,6 +22,9 @@
 
 namespace FTP::Client
 {
+    struct TransferRequest;
+    class Transfer;
+
     /**
     * @ingroup ClientApi
     * @brief Makes deploy and retrieve requests to one server, without
@@ -59,6 +62,23 @@ namespace FTP::Client
 
         /** @brief True while a request is running. */
         std::atomic<bool> busy{false};
+
+        /** @brief Set by the destructor, so a stopped request's callback is not called. */
+        std::atomic<bool> stopping{false};
+
+        /** @brief The request being run; only used on the worker thread. */
+        Transfer* activeTransfer = nullptr;
+
+        /**
+        * @brief Start a request on a new worker thread, unless one is running.
+        *
+        * @param request What to transfer.
+        * @param onComplete Called once with the result.
+        * @param onProgress Optional; called after each chunk.
+        * @return Success if the request was started, or Busy.
+        */
+        Core::Result<void> startRequest(TransferRequest request, CompletionCallback onComplete,
+                                        TransferProgress onProgress);
 
     public:
         /**
