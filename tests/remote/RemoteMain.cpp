@@ -25,11 +25,10 @@ int main(int argumentCount, char* arguments[])
     Catch::Session session;
     RemoteTests::RemoteOptions& options = RemoteTests::remoteOptions();
 
-    /* Catch2's own options (test names, tags, reporters...) all still work */
     using Catch::Clara::Opt;
     const auto commandLine = session.cli()
-        | Opt(options.host, "address")["--host"]("FTP server to test against (default 127.0.0.1)")
-        | Opt(options.port, "port")["--port"]("Server's FTP port (default 2121)")
+        | Opt(options.host, "address")["--host"]("FTP server to test against (default: CMake's FTP_TEST_HOST)")
+        | Opt(options.port, "port")["--port"]("Server's FTP port (default: CMake's FTP_TEST_PORT)")
         | Opt(options.rawPort, "port")["--raw-port"]("Server app's raw TCP baseline port (default 2122)")
         | Opt(options.output, "folder")["--output"]("Folder for measurement CSV files (default results)")
         | Opt(options.runs, "count")["--runs"]("Repeats for the delay measurement (default 30)")

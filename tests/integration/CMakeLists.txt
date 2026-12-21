@@ -5,10 +5,9 @@
 #
 ############################################################################
 
-add_executable(ftp_integration_tests TestRemoteTransfers.cpp)
-target_link_libraries(ftp_integration_tests PRIVATE ftp_remote_test_main)
+add_executable(FTP_Integration_Tests TestRemoteTransfers.cpp)
+target_link_libraries(FTP_Integration_Tests PRIVATE FTP_Remote_Test)
 
-catch_discover_tests(ftp_integration_tests
-    EXTRA_ARGS --host ${FTP_TEST_HOST} --port ${FTP_TEST_PORT}
+catch_discover_tests(FTP_Integration_Tests
     PROPERTIES LABELS integration
 )

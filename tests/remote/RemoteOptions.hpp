@@ -14,6 +14,14 @@
 #include <cstdint>
 #include <string>
 
+#ifndef FTP_TEST_DEFAULT_HOST
+#define FTP_TEST_DEFAULT_HOST "127.0.0.1"
+#endif
+
+#ifndef FTP_TEST_DEFAULT_PORT
+#define FTP_TEST_DEFAULT_PORT 2121
+#endif
+
 namespace RemoteTests
 {
     /**
@@ -24,10 +32,10 @@ namespace RemoteTests
     struct RemoteOptions
     {
         /** @brief The server's address (--host). */
-        std::string host = "127.0.0.1";
+        std::string host = FTP_TEST_DEFAULT_HOST;
 
         /** @brief The server's FTP port (--port). */
-        std::uint16_t port = 2121;
+        std::uint16_t port = FTP_TEST_DEFAULT_PORT;
 
         /** @brief The server app's raw TCP baseline port (--raw-port). */
         std::uint16_t rawPort = 2122;

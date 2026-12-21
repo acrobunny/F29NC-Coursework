@@ -49,6 +49,26 @@
                 "BUILD_INTEGRATION_TESTS": "ON",
                 "FTP_TEST_HOST": "192.168.50.2"
             }
+        },
+        {
+            "name": "asan",
+            "displayName": "AddressSanitizer + UBSan",
+            "inherits": "base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "ENABLE_SANITIZERS": "ON"
+            }
+        },
+        {
+            "name": "tsan",
+            "displayName": "ThreadSanitizer",
+            "inherits": "base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_CXX_FLAGS": "-fsanitize=thread -fno-omit-frame-pointer",
+                "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=thread",
+                "CMAKE_SHARED_LINKER_FLAGS": "-fsanitize=thread"
+            }
         }
     ],
     "buildPresets": [
@@ -56,8 +76,10 @@
         { "name": "release",     "configurePreset": "release" },
         { "name": "docs",        "configurePreset": "docs", "targets": ["docs"] },
         { "name": "server",          "configurePreset": "server" },
-        { "name": "integration", "configurePreset": "client" },
-        { "name": "tests", "displayName": "Run all tests", "configurePreset": "debug", "targets": ["run_tests"] }
+        { "name": "client", "configurePreset": "client" },
+        { "name": "tests", "displayName": "Run all tests", "configurePreset": "debug", "targets": ["run_tests"] },
+        { "name": "asan", "configurePreset": "asan" },
+        { "name": "tsan", "configurePreset": "tsan" }
     ],
     "testPresets": [
         {
@@ -72,6 +94,20 @@
             "configurePreset": "client",
             "output": { "outputOnFailure": true },
             "filter": { "include": { "label": "integration" } }
+        },
+        {
+            "name": "asan",
+            "displayName": "Unit tests (ASan + UBSan)",
+            "configurePreset": "asan",
+            "output": { "outputOnFailure": true },
+            "environment": { "UBSAN_OPTIONS": "print_stacktrace=1:halt_on_error=1" }
+        },
+        {
+            "name": "tsan",
+            "displayName": "Unit tests (ThreadSanitizer)",
+            "configurePreset": "tsan",
+            "output": { "outputOnFailure": true },
+            "environment": { "TSAN_OPTIONS": "halt_on_error=1" }
         }
     ]
 }
