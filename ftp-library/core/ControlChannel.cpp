@@ -114,6 +114,9 @@ namespace FTP::Core
         {
             throw std::invalid_argument("ControlChannel requires an open socket");
         }
+
+        boost::system::error_code ignored;
+        socket.set_option(boost::asio::ip::tcp::no_delay(true), ignored);
     }
 
     Result<void> ControlChannel::sendCommand(const Command& command)

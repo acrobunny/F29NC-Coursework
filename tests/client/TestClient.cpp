@@ -10,6 +10,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <chrono>
+#include <future>
 #include <condition_variable>
 #include <memory>
 #include <mutex>
@@ -123,6 +124,51 @@ SCENARIO("Making requests without blocking", "[client][api]")
                 REQUIRE(recorder.allResults().size() == 1);
                 CHECK(recorder.allResults()[0].outcome == Outcome::Succeeded);
             }
+        }
+
+        WHEN("the next request is made as soon as the first's callback has run")
+        {
+            client.deploy(localFolder.path / "file.bin", "file.bin", recorder.onComplete());
+            recorder.waitForResult();
+
+            RequestRecorder nextRecorder;
+            const Core::Result<void> next = client.retrieve("file.bin", localFolder.path / "copy.bin",
+                                                            nextRecorder.onComplete());
+            nextRecorder.waitForResult();
+
+            THEN("it is accepted and runs to completion")
+            {
+                CHECK(next.ok());
+                REQUIRE(nextRecorder.allResults().size() == 1);
+                CHECK(nextRecorder.allResults()[0].outcome == Outcome::Succeeded);
+            }
+
+            gate.open();
+        }
+
+        WHEN("the next request is started from inside the completion callback")
+        {
+            RequestRecorder nextRecorder;
+            std::promise<Core::Result<void>> nextStarted;
+
+            client.deploy(localFolder.path / "file.bin", "file.bin",
+            [&client, &nextRecorder, &nextStarted, &localFolder](const TransferResult& /*result*/)
+            {
+                nextStarted.set_value(client.retrieve("file.bin", localFolder.path / "copy.bin",
+                                                      nextRecorder.onComplete()));
+            });
+
+            const Core::Result<void> next = nextStarted.get_future().get();
+            nextRecorder.waitForResult();
+
+            THEN("it is accepted and runs to completion")
+            {
+                CHECK(next.ok());
+                REQUIRE(nextRecorder.allResults().size() == 1);
+                CHECK(readFile(localFolder.path / "copy.bin") == FILE_CONTENTS);
+            }
+
+            gate.open();
         }
 
         WHEN("the client is destroyed during a request")

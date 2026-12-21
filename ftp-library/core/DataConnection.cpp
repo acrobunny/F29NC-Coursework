@@ -29,6 +29,11 @@ namespace FTP::Core
         {
             throw std::invalid_argument("DataConnection requires an open socket");
         }
+
+        /* Send the last, part-filled chunk straight away rather than waiting for
+           an ACK (Nagle's algorithm). A failure only costs speed, so it is ignored. */
+        boost::system::error_code ignored;
+        socket.set_option(boost::asio::ip::tcp::no_delay(true), ignored);
     }
 
     Result<void> DataConnection::sendFile(const std::filesystem::path& filePath,
