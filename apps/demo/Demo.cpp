@@ -80,7 +80,7 @@ namespace
                 const int filled = percent / 4;
                 std::cout << "\r    [" << std::string(static_cast<std::size_t>(filled), '#')
                           << std::string(static_cast<std::size_t>(25 - filled), ' ') << "] " << std::setw(3) << percent
-                          << "%  " << readableSize(bytesSoFar) << std::flush;
+                          << "%  " << readableSize(bytesSoFar) << "\033[K" << std::flush;
             }
         }
 
